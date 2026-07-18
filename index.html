@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Иван Петров — PHP Backend Developer</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header>
+    <h1>Иван Петров</h1>
+    <p>PHP Backend Developer · REST API · MySQL</p>
+</header>
+
+<section>
+    <h2>Обо мне</h2>
+    <p>Пишу backend на PHP около полугода. Умею проектировать REST API, работать с БД,
+    интегрировать сторонние сервисы (почта, AI). Люблю простые и понятные решения без
+    лишних абстракций.</p>
+</section>
+
+<section>
+    <h2>Стек</h2>
+    <div class="skills">
+        <span>PHP 8</span>
+        <span>Composer</span>
+        <span>MySQL</span>
+        <span>REST API</span>
+        <span>PHPMailer</span>
+        <span>OpenAI API</span>
+        <span>Git</span>
+    </div>
+</section>
+
+<section>
+    <h2>Связаться со мной</h2>
+    <form id="contactForm">
+        <div>
+            <label for="name">Имя</label>
+            <input type="text" id="name" name="name" required>
+            <div class="field-error" id="err-name"></div>
+        </div>
+        <div>
+            <label for="phone">Телефон</label>
+            <input type="text" id="phone" name="phone" placeholder="+7 900 000-00-00" required>
+            <div class="field-error" id="err-phone"></div>
+        </div>
+        <div>
+            <label for="email">Email</label>
+            <input type="email" id="email" name="email" required>
+            <div class="field-error" id="err-email"></div>
+        </div>
+        <div>
+            <label for="comment">Сообщение</label>
+            <textarea id="comment" name="comment" required></textarea>
+            <div class="field-error" id="err-comment"></div>
+        </div>
+        <button type="submit" id="submitBtn">Отправить</button>
+        <div id="formResult"></div>
+    </form>
+</section>
+
+<footer>&copy; 2026 Иван Петров. Тестовое задание.</footer>
+
+<script>
+const form = document.getElementById('contactForm');
+const submitBtn = document.getElementById('submitBtn');
+const resultBox = document.getElementById('formResult');
+
+form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+
+    document.querySelectorAll('.field-error').forEach(el => el.textContent = '');
+    resultBox.className = '';
+    resultBox.textContent = '';
+
+    const payload = {
+        name: document.getElementById('name').value,
+        phone: document.getElementById('phone').value,
+        email: document.getElementById('email').value,
+        comment: document.getElementById('comment').value,
+    };
+
+    submitBtn.disabled = true;
+    submitBtn.textContent = 'Отправка...';
+
+    try {
+        const res = await fetch('/api/contact', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload),
+        });
+        const data = await res.json();
+
+        if (res.status === 422 && data.errors) {
+            Object.entries(data.errors).forEach(([field, message]) => {
+                const el = document.getElementById('err-' + field);
+                if (el) el.textContent = message;
+            });
+        } else if (res.ok) {
+            resultBox.className = 'ok';
+            resultBox.textContent = 'Спасибо! Заявка принята, письмо отправлено на вашу почту.';
+            form.reset();
+        } else {
+            resultBox.className = 'fail';
+            resultBox.textContent = data.message || 'Что-то пошло не так, попробуйте позже.';
+        }
+    } catch (err) {
+        resultBox.className = 'fail';
+        resultBox.textContent = 'Не удалось отправить запрос. Проверьте соединение.';
+    } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'Отправить';
+    }
+});
+</script>
+
+</body>
+</html>
